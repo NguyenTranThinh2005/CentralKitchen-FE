@@ -1,0 +1,44 @@
+import 'package:injectable/injectable.dart' hide Order;
+import 'package:central_kitchen_fe/core/network/api_client.dart';
+import 'package:central_kitchen_fe/features/store/domain/repositories/store_repository.dart';
+import 'package:central_kitchen_fe/models/order.dart';
+import 'package:central_kitchen_fe/models/product.dart';
+
+@Environment(Environment.prod)
+@LazySingleton(as: StoreRepository)
+class ApiStoreRepository implements StoreRepository {
+  final ApiClient _apiClient;
+
+  ApiStoreRepository(this._apiClient);
+
+  @override
+  Future<List<Product>> getMenuList() async {
+    final response = await _apiClient.get('/products');
+    final List<dynamic> jsonList = response.data as List<dynamic>;
+    return jsonList.map((item) => Product.fromJson(item as Map<String, dynamic>)).toList();
+  }
+
+  @override
+  Future<List<Order>> getOrderList() async {
+    final response = await _apiClient.get('/orders');
+    final List<dynamic> jsonList = response.data as List<dynamic>;
+    return jsonList.map((item) => Order.fromJson(item as Map<String, dynamic>)).toList();
+  }
+
+  @override
+  Future<Order> createOrder(Order order) async {
+    final response = await _apiClient.post('/orders', data: order.toJson());
+    return Order.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<Order> confirmReceipt(String orderId) async {
+    final response = await _apiClient.dio.patch(
+      '/orders/$orderId/status',
+      data: {
+        'status': 'received',
+      },
+    );
+    return Order.fromJson(response.data as Map<String, dynamic>);
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "p1",
+    "name": "Bánh Mì Pate",
+    "description": "Bánh mì giòn nóng hổi kẹp pate thơm lừng và rau thơm",
+    "price": 25000.0,
+    "image_url": "https://example.com/banh_mi.jpg",
+    "is_available": true
+  },
+  {
+    "id": "p2",
+    "name": "Cà Phê Sữa Đá",
+    "description": "Cà phê Robusta đậm chất Việt kết hợp sữa đặc ngọt béo",
+    "price": 29000.0,
+    "image_url": "https://example.com/cf_sua.jpg",
+    "is_available": true
+  },
+  {
+    "id": "p3",
+    "name": "Trà Đào Cam Sả",
+    "description": "Trà đào thanh mát với lát cam vàng và sả tươi thơm nhẹ",
+    "price": 39000.0,
+    "image_url": "https://example.com/tra_dao.jpg",
+    "is_available": true
+  },
+  {
+    "id": "p4",
+    "name": "Croissant Trứng Muối",
+    "description": "Bánh sừng bò ngàn lớp nhân trứng muối tan chảy béo ngậy",
+    "price": 35000.0,
+    "image_url": "https://example.com/croissant.jpg",
+    "is_available": false
+  }
+]

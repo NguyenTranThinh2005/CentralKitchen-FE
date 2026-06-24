@@ -1,0 +1,67 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+import 'package:central_kitchen_fe/features/manager/domain/repositories/manager_repository.dart';
+import 'package:central_kitchen_fe/models/product.dart';
+import 'manager_state.dart';
+
+@injectable
+class ManagerCubit extends Cubit<ManagerState> {
+  final ManagerRepository _managerRepository;
+
+  ManagerCubit(this._managerRepository) : super(const ManagerInitial());
+
+  /// Loads catalog list, inventory values, and daily metrics reports simultaneously.
+  Future<void> loadManagerData() async {
+    emit(const ManagerLoading());
+    try {
+      final catalog = await _managerRepository.getCatalog();
+      final inventory = await _managerRepository.getInventory();
+      final report = await _managerRepository.getDailyReport();
+      emit(ManagerLoaded(
+        catalog: catalog,
+        inventory: inventory,
+        report: report,
+      ));
+    } catch (e) {
+      emit(ManagerError(e.toString()));
+    }
+  }
+
+  /// Adds a new product to the catalog.
+  Future<void> addProduct(Product product) async {
+    try {
+      await _managerRepository.addProduct(product);
+      await loadManagerData();
+    } catch (e) {
+      emit(ManagerError(e.toString()));
+    }
+  }
+
+  /// Updates an existing product's details.
+  Future<void> updateProduct(Product product) async {
+    try {
+      await _managerRepository.updateProduct(product);
+      await loadManagerData();
+    } catch (e) {
+      emit(ManagerError(e.toString()));
+    }
+  }
+
+  /// Toggles availability of a product and refreshes data.
+  Future<void> toggleProductAvailability(Product product) async {
+    try {
+      final updated = Product(
+        id: product.id,
+        name: product.name,
+        description: product.description,
+        price: product.price,
+        imageUrl: product.imageUrl,
+        isAvailable: !product.isAvailable,
+      );
+      await _managerRepository.updateProduct(updated);
+      await loadManagerData();
+    } catch (e) {
+      emit(ManagerError(e.toString()));
+    }
+  }
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "ord_001",
+    "status": "created",
+    "store_id": "store_district_1",
+    "kitchen_id": "central_kitchen_1",
+    "created_at": "2026-06-15T08:30:00Z",
+    "items": [
+      {
+        "product": {
+          "id": "p1",
+          "name": "Bánh Mì Pate",
+          "description": "Bánh mì giòn nóng hổi kẹp pate thơm lừng và rau thơm",
+          "price": 25000.0,
+          "image_url": "https://example.com/banh_mi.jpg",
+          "is_available": true
+        },
+        "quantity": 10,
+        "note": "Ít ớt"
+      },
+      {
+        "product": {
+          "id": "p2",
+          "name": "Cà Phê Sữa Đá",
+          "description": "Cà phê Robusta đậm chất Việt kết hợp sữa đặc ngọt béo",
+          "price": 29000.0,
+          "image_url": "https://example.com/cf_sua.jpg",
+          "is_available": true
+        },
+        "quantity": 5,
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "ord_002",
+    "status": "inProduction",
+    "store_id": "store_district_3",
+    "kitchen_id": "central_kitchen_1",
+    "created_at": "2026-06-15T08:15:00Z",
+    "items": [
+      {
+        "product": {
+          "id": "p3",
+          "name": "Trà Đào Cam Sả",
+          "description": "Trà đào thanh mát với lát cam vàng và sả tươi thơm nhẹ",
+          "price": 39000.0,
+          "image_url": "https://example.com/tra_dao.jpg",
+          "is_available": true
+        },
+        "quantity": 20,
+        "note": "Nhiều đá"
+      }
+    ]
+  },
+  {
+    "id": "ord_003",
+    "status": "completed",
+    "store_id": "store_district_1",
+    "kitchen_id": "central_kitchen_1",
+    "created_at": "2026-06-15T07:00:00Z",
+    "items": [
+      {
+        "product": {
+          "id": "p1",
+          "name": "Bánh Mì Pate",
+          "description": "Bánh mì giòn nóng hổi kẹp pate thơm lừng và rau thơm",
+          "price": 25000.0,
+          "image_url": "https://example.com/banh_mi.jpg",
+          "is_available": true
+        },
+        "quantity": 2,
+        "note": null
+      }
+    ]
+  }
+]
