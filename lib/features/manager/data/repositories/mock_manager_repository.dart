@@ -56,7 +56,7 @@ class MockManagerRepository implements ManagerRepository {
     int lowStockCount = 0;
 
     for (final order in orders) {
-      if (order.status == OrderStatus.completed) {
+      if (order.status == OrderStatus.received) {
         totalRevenue += order.totalAmount;
         completedCount++;
       } else if (order.status == OrderStatus.cancelled) {
@@ -81,5 +81,19 @@ class MockManagerRepository implements ManagerRepository {
       'lowStockItems': lowStockCount,
       'orders': orders.map((o) => o.toJson()).toList(),
     };
+  }
+
+  @override
+  Future<void> deleteProduct(String productId) async {
+    await _mockDatabase.ensureInitialized();
+    await Future.delayed(const Duration(milliseconds: 400));
+    _mockDatabase.deleteProduct(productId);
+  }
+
+  @override
+  Future<void> updateInventory(String productId, int quantity, int minQuantity) async {
+    await _mockDatabase.ensureInitialized();
+    await Future.delayed(const Duration(milliseconds: 300));
+    _mockDatabase.updateInventory(productId, quantity);
   }
 }

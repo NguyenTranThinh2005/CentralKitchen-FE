@@ -38,7 +38,7 @@ class MockStoreRepository implements StoreRepository {
   Future<Order> confirmReceipt(String orderId) async {
     await _mockDatabase.ensureInitialized();
     await Future.delayed(const Duration(milliseconds: 400));
-    _mockDatabase.updateOrderStatus(orderId, OrderStatus.completed);
+    _mockDatabase.updateOrderStatus(orderId, OrderStatus.received);
     return _mockDatabase.getOrders().firstWhere((o) => o.id == orderId);
   }
 }

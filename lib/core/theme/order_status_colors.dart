@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 /// Enum representing the standard states of an order in the F&B Supply Chain.
 enum OrderStatus {
-  created,
+  pending,
   accepted,
-  inProduction,
+  processing,
   shipping,
-  completed,
+  received,
   cancelled,
 }
 
@@ -16,26 +16,26 @@ class OrderStatusColors {
   OrderStatusColors._();
 
   // Color Constants
-  static const Color created = Color(0xFF78909C);       // Slate/Gray
-  static const Color accepted = Color(0xFFFFB300);      // Amber/Yellow
-  static const Color inProduction = Color(0xFF1E88E5);  // Deep Blue
-  static const Color shipping = Color(0xFF4CAF50);      // Bright Green
-  static const Color completed = Color(0xFF2E7D32);     // Dark Green
-  static const Color cancelled = Color(0xFFE53935);     // Crimson/Red
+  static const Color pending = Color(0xFFFFB300);       // Yellow/Amber (Chờ duyệt - Vàng)
+  static const Color accepted = Color(0xFF8E24AA);      // Purple (Đã tiếp nhận)
+  static const Color processing = Color(0xFFF57C00);    // Orange (Đang làm - Cam)
+  static const Color shipping = Color(0xFF1E88E5);      // Blue (Đang giao - Xanh dương)
+  static const Color received = Color(0xFF2E7D32);      // Green (Hoàn thành - Xanh lá)
+  static const Color cancelled = Color(0xFFE53935);     // Crimson/Red (Đã hủy - Đỏ)
 
   /// Returns the corresponding [Color] for the given [OrderStatus].
   static Color getColor(OrderStatus status) {
     switch (status) {
-      case OrderStatus.created:
-        return created;
+      case OrderStatus.pending:
+        return pending;
       case OrderStatus.accepted:
         return accepted;
-      case OrderStatus.inProduction:
-        return inProduction;
+      case OrderStatus.processing:
+        return processing;
       case OrderStatus.shipping:
         return shipping;
-      case OrderStatus.completed:
-        return completed;
+      case OrderStatus.received:
+        return received;
       case OrderStatus.cancelled:
         return cancelled;
     }
@@ -46,23 +46,26 @@ class OrderStatusColors {
   static Color getColorFromString(String statusStr) {
     final cleanStr = statusStr.trim().toLowerCase();
     switch (cleanStr) {
+      case 'pending':
       case 'created':
-        return created;
+        return pending;
       case 'accepted':
         return accepted;
+      case 'processing':
       case 'in production':
       case 'in_production':
       case 'inproduction':
-        return inProduction;
+        return processing;
       case 'shipping':
         return shipping;
+      case 'received':
       case 'completed':
-        return completed;
+        return received;
       case 'cancelled':
       case 'canceled':
         return cancelled;
       default:
-        return created; // Fallback
+        return pending; // Fallback
     }
   }
 }
@@ -73,18 +76,18 @@ extension OrderStatusColorX on OrderStatus {
   
   String get displayName {
     switch (this) {
-      case OrderStatus.created:
-        return 'Created';
+      case OrderStatus.pending:
+        return 'Chờ duyệt';
       case OrderStatus.accepted:
-        return 'Accepted';
-      case OrderStatus.inProduction:
-        return 'In Production';
+        return 'Đã tiếp nhận';
+      case OrderStatus.processing:
+        return 'Đang chế biến';
       case OrderStatus.shipping:
-        return 'Shipping';
-      case OrderStatus.completed:
-        return 'Completed';
+        return 'Đang giao';
+      case OrderStatus.received:
+        return 'Đã hoàn thành';
       case OrderStatus.cancelled:
-        return 'Cancelled';
+        return 'Đã hủy';
     }
   }
 }

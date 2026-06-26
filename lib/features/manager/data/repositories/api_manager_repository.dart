@@ -46,4 +46,20 @@ class ApiManagerRepository implements ManagerRepository {
     }
     return responseData;
   }
+
+  @override
+  Future<void> deleteProduct(String productId) async {
+    await _apiClient.delete('/products/$productId');
+  }
+
+  @override
+  Future<void> updateInventory(String productId, int quantity, int minQuantity) async {
+    await _apiClient.dio.put(
+      '/inventory/$productId',
+      data: {
+        'quantity': quantity,
+        'minQuantity': minQuantity,
+      },
+    );
+  }
 }

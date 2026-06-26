@@ -36,7 +36,7 @@ class ApiStoreRepository implements StoreRepository {
     final response = await _apiClient.dio.patch(
       '/orders/$orderId/status',
       data: {
-        'status': 'received',
+        'status': 'RECEIVED',
       },
     );
     return Order.fromJson(response.data as Map<String, dynamic>);

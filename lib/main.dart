@@ -10,11 +10,16 @@ import 'package:central_kitchen_fe/features/kitchen/presentation/cubit/kitchen_o
 import 'package:central_kitchen_fe/features/manager/presentation/cubit/manager_cubit.dart';
 import 'package:central_kitchen_fe/features/store/presentation/cubit/store_order_cubit.dart';
 
-void main() {
+import 'package:central_kitchen_fe/core/network/api_client.dart';
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize dependency injection for 'prod' environment (Backend API)
-  configureDependencies(environment: Environment.prod);
+  // Initialize dependency injection for 'dev' environment (Mock Data)
+  configureDependencies(environment: Environment.dev);
+  
+  // Load saved token from SharedPreferences
+  await getIt<TokenManager>().init();
   
   runApp(const MyApp());
 }
@@ -37,13 +42,19 @@ class MyApp extends StatelessWidget {
         theme: ThemeData(
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF80DEEA),
-            brightness: Brightness.dark,
+            seedColor: const Color(0xFF00ACC1),
+            brightness: Brightness.light,
           ),
-          scaffoldBackgroundColor: const Color(0xFF121212),
+          scaffoldBackgroundColor: const Color(0xFFF8FAFC),
           cardTheme: const CardThemeData(
-            color: Color(0xFF1E1E1E),
+            color: Colors.white,
             elevation: 2,
+            shadowColor: Colors.black12,
+          ),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Colors.white,
+            foregroundColor: Color(0xFF0F172A),
+            elevation: 0,
           ),
         ),
         home: const AuthWrapper(),
@@ -59,8 +70,10 @@ class AuthWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
+        Widget child;
         if (state is AuthInitial || state is AuthLoading) {
-          return const Scaffold(
+          child = const Scaffold(
+            key: ValueKey('loading'),
             body: Center(
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF80DEEA)),
@@ -68,10 +81,35 @@ class AuthWrapper extends StatelessWidget {
             ),
           );
         } else if (state is Authenticated) {
-          return HomePage(user: state.user, justLoggedIn: state.justLoggedIn);
+          child = HomePage(
+            key: const ValueKey('home'),
+            user: state.user,
+            justLoggedIn: state.justLoggedIn,
+          );
         } else {
-          return const LoginPage();
+          child = const LoginPage(key: ValueKey('login'));
         }
+
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 500),
+          switchInCurve: Curves.easeInOutCubic,
+          switchOutCurve: Curves.easeInOutCubic,
+          transitionBuilder: (Widget child, Animation<double> animation) {
+            final positionAnimation = Tween<Offset>(
+              begin: const Offset(0.0, 0.05),
+              end: Offset.zero,
+            ).animate(animation);
+
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: positionAnimation,
+                child: child,
+              ),
+            );
+          },
+          child: child,
+        );
       },
     );
   }

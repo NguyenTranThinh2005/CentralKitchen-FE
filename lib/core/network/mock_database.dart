@@ -167,4 +167,9 @@ class MockDatabase {
   void updateInventory(String productId, int newQty) {
     _inventory[productId] = newQty;
   }
+
+  void deleteProduct(String productId) {
+    _products.removeWhere((p) => p.id == productId);
+    _inventory.remove(productId);
+  }
 }

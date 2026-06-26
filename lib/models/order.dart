@@ -49,15 +49,17 @@ class Order {
   factory Order.fromJson(Map<String, dynamic> json) {
     final id = (json['id'] ?? json['orderId'] ?? json['OrderId'] ?? '').toString();
     
-    final statusStr = (json['status'] as String? ?? 'created').toLowerCase();
-    OrderStatus statusVal = OrderStatus.created;
-    if (statusStr == 'processing') {
-      statusVal = OrderStatus.inProduction;
-    } else if (statusStr == 'received') {
-      statusVal = OrderStatus.completed;
+    final statusStr = (json['status'] as String? ?? 'pending').toLowerCase();
+    OrderStatus statusVal = OrderStatus.pending;
+    if (statusStr == 'created' || statusStr == 'pending') {
+      statusVal = OrderStatus.pending;
+    } else if (statusStr == 'inproduction' || statusStr == 'in_production' || statusStr == 'in production' || statusStr == 'processing') {
+      statusVal = OrderStatus.processing;
+    } else if (statusStr == 'completed' || statusStr == 'received') {
+      statusVal = OrderStatus.received;
     } else {
       for (final val in OrderStatus.values) {
-        if (val.name.toLowerCase() == statusStr || val.displayName.toLowerCase() == statusStr) {
+        if (val.name.toLowerCase() == statusStr) {
           statusVal = val;
           break;
         }
@@ -86,21 +88,9 @@ class Order {
   }
 
   Map<String, dynamic> toJson() {
-    String statusBackendValue;
-    switch (status) {
-      case OrderStatus.inProduction:
-        statusBackendValue = 'processing';
-        break;
-      case OrderStatus.completed:
-        statusBackendValue = 'received';
-        break;
-      default:
-        statusBackendValue = status.name;
-    }
-
     return {
       'id': id,
-      'status': statusBackendValue,
+      'status': status.name.toUpperCase(),
       'items': items.map((item) => item.toJson()).toList(),
       'storeId': storeId,
       'kitchenId': kitchenId,

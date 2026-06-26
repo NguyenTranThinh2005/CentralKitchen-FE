@@ -40,7 +40,7 @@ class _LoginPageState extends State<LoginPage> {
       context: context,
       builder: (BuildContext ctx) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Row(
             children: [
@@ -48,13 +48,13 @@ class _LoginPageState extends State<LoginPage> {
               SizedBox(width: 12),
               Text(
                 'Đăng nhập thất bại',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold),
               ),
             ],
           ),
           content: Text(
             message,
-            style: const TextStyle(color: Colors.white70),
+            style: const TextStyle(color: Colors.black87),
           ),
           actions: [
             ElevatedButton(
@@ -69,6 +69,105 @@ class _LoginPageState extends State<LoginPage> {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildQuickFillAccounts() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Row(
+          children: [
+            Icon(Icons.bolt_rounded, size: 14, color: Colors.orangeAccent),
+            SizedBox(width: 4),
+            Text(
+              'ĐIỀN NHANH TÀI KHOẢN DEMO',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w900,
+                color: Colors.black45,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _buildQuickFillButton(
+              label: 'Cửa hàng',
+              email: 'store@ck.com',
+              pass: 'store',
+              color: const Color(0xFFFFB300),
+              icon: Icons.storefront_rounded,
+            ),
+            const SizedBox(width: 8),
+            _buildQuickFillButton(
+              label: 'Nhân viên Bếp',
+              email: 'kitchen@ck.com',
+              pass: 'kitchen',
+              color: const Color(0xFF007AFF),
+              icon: Icons.soup_kitchen_rounded,
+            ),
+            const SizedBox(width: 8),
+            _buildQuickFillButton(
+              label: 'Quản lý',
+              email: 'manager@ck.com',
+              pass: 'manager',
+              color: const Color(0xFF34C759),
+              icon: Icons.admin_panel_settings_rounded,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickFillButton({
+    required String label,
+    required String email,
+    required String pass,
+    required Color color,
+    required IconData icon,
+  }) {
+    return Expanded(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            setState(() {
+              _emailController.text = email;
+              _passwordController.text = pass;
+              _isDemoMode = true;
+            });
+          },
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.06),
+              border: Border.all(color: color.withOpacity(0.15), width: 1),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 20, color: color),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: color.withOpacity(0.9),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -87,15 +186,15 @@ class _LoginPageState extends State<LoginPage> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color(0xFF0F172A), // Slate 900
-                Color(0xFF1E1B4B), // Indigo 950
-                Color(0xFF311042), // Deep Violet
+                Color(0xFFE0F2FE), // Sky 100
+                Color(0xFFF0FDFA), // Teal 50
+                Color(0xFFF5F3FF), // Violet 50
               ],
             ),
           ),
           child: Stack(
             children: [
-              // Breathtaking decorative glowing blur circles in background
+              // Glowing decorative background blurs
               Positioned(
                 top: -100,
                 right: -50,
@@ -104,7 +203,7 @@ class _LoginPageState extends State<LoginPage> {
                   height: 300,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFF06B6D4).withAlpha(45), // Cyan 500
+                    color: const Color(0xFF00ACC1).withOpacity(0.12),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(150),
@@ -123,7 +222,7 @@ class _LoginPageState extends State<LoginPage> {
                   height: 320,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFFD946EF).withAlpha(35), // Fuchsia 500
+                    color: const Color(0xFFD946EF).withOpacity(0.08),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(160),
@@ -135,237 +234,247 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
 
-              // Main login body
+              // Main centered login layout
               SafeArea(
                 child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Glow logo container
-                        Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(18),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withAlpha(12),
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: Colors.white.withAlpha(25)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF80DEEA).withAlpha(40),
-                                  blurRadius: 24,
-                                  spreadRadius: 2,
-                                )
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.storefront_rounded,
-                              size: 60,
-                              color: Color(0xFF80DEEA),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        const Text(
-                          'BẾP TRUNG TÂM F&B',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: 2.5,
-                            shadows: [
-                              Shadow(
-                                color: Colors.black38,
-                                offset: Offset(0, 4),
-                                blurRadius: 8,
-                              )
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Hệ thống Quản lý Vận hành Bếp & Cửa hàng',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white70,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 36),
-
-                        // Premium Glassmorphic Form Card
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(24),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 450),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Elegant brand logo with double soft border ring
+                          Center(
                             child: Container(
-                              padding: const EdgeInsets.all(28.0),
+                              padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withAlpha(15),
-                                borderRadius: BorderRadius.circular(24),
-                                border: Border.all(color: Colors.white.withAlpha(30)),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withAlpha(50),
-                                    blurRadius: 20,
-                                    offset: const Offset(0, 10),
-                                  )
-                                ],
+                                color: const Color(0xFF00ACC1).withOpacity(0.04),
+                                shape: BoxShape.circle,
+                                border: Border.all(color: const Color(0xFF00ACC1).withOpacity(0.1), width: 1),
                               ),
-                              child: Form(
-                                key: _formKey,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    const Text(
-                                      'Đăng Nhập Hệ Thống',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                        letterSpacing: 1,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 24),
-
-                                    // Email input
-                                    TextFormField(
-                                      controller: _emailController,
-                                      keyboardType: TextInputType.emailAddress,
-                                      style: const TextStyle(color: Colors.white, fontSize: 15),
-                                      decoration: _buildInputDecoration(
-                                        label: 'Email tài khoản',
-                                        icon: Icons.alternate_email_rounded,
-                                      ),
-                                      validator: (value) {
-                                        if (value == null || value.trim().isEmpty) {
-                                          return 'Vui lòng nhập email';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    const SizedBox(height: 18),
-
-                                    // Password input
-                                    TextFormField(
-                                      controller: _passwordController,
-                                      obscureText: _obscurePassword,
-                                      style: const TextStyle(color: Colors.white, fontSize: 15),
-                                      decoration: _buildInputDecoration(
-                                        label: 'Mật khẩu',
-                                        icon: Icons.key_rounded,
-                                        suffix: IconButton(
-                                          icon: Icon(
-                                            _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                                            color: Colors.white60,
-                                            size: 20,
-                                          ),
-                                          onPressed: () {
-                                            setState(() {
-                                              _obscurePassword = !_obscurePassword;
-                                            });
-                                          },
-                                        ),
-                                      ),
-                                      validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return 'Vui lòng nhập mật khẩu';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                     const SizedBox(height: 8),
-
-                                     Row(
-                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                       children: [
-                                         const Text(
-                                           'Đăng nhập thử nghiệm (Chế độ Demo)',
-                                           style: TextStyle(
-                                             color: Colors.white70,
-                                             fontSize: 13,
-                                             fontWeight: FontWeight.w500,
-                                           ),
-                                         ),
-                                         Switch(
-                                           value: _isDemoMode,
-                                           onChanged: (value) {
-                                             setState(() {
-                                               _isDemoMode = value;
-                                             });
-                                           },
-                                           activeThumbColor: const Color(0xFF00F2FE),
-                                           activeTrackColor: const Color(0xFF00F2FE).withValues(alpha: 0.3),
-                                         ),
-                                       ],
-                                     ),
-                                     const SizedBox(height: 20),
-
-                                    // Login button
-                                    BlocBuilder<AuthCubit, AuthState>(
-                                      builder: (context, state) {
-                                        final isLoading = state is AuthLoading;
-                                        return Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(16),
-                                            gradient: const LinearGradient(
-                                              colors: [
-                                                Color(0xFF00F2FE), // Bright Teal
-                                                Color(0xFF4FACFE), // Soft Blue
-                                              ],
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: const Color(0xFF00F2FE).withAlpha(60),
-                                                blurRadius: 16,
-                                                offset: const Offset(0, 4),
-                                              )
-                                            ],
-                                          ),
-                                          child: ElevatedButton(
-                                            onPressed: isLoading ? null : _submit,
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Colors.transparent,
-                                              shadowColor: Colors.transparent,
-                                              padding: const EdgeInsets.symmetric(vertical: 16),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(16),
-                                              ),
-                                            ),
-                                            child: isLoading
-                                                ? const SizedBox(
-                                                    height: 20,
-                                                    width: 20,
-                                                    child: CircularProgressIndicator(
-                                                      strokeWidth: 2.5,
-                                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                                    ),
-                                                  )
-                                                : const Text(
-                                                    'ĐĂNG NHẬP',
-                                                    style: TextStyle(
-                                                      fontSize: 15,
-                                                      fontWeight: FontWeight.w800,
-                                                      color: Colors.white,
-                                                      letterSpacing: 1.5,
-                                                    ),
-                                                  ),
-                                          ),
-                                        );
-                                      },
-                                    ),
+                              child: Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white, width: 2),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF00ACC1).withOpacity(0.15),
+                                      blurRadius: 20,
+                                      spreadRadius: 1,
+                                      offset: const Offset(0, 4),
+                                    )
                                   ],
+                                ),
+                                child: const Icon(
+                                  Icons.restaurant_menu_rounded,
+                                  size: 48,
+                                  color: Color(0xFF00ACC1),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 24),
+                          const Text(
+                            'BẾP TRUNG TÂM F&B',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF0F172A),
+                              letterSpacing: 2,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Hệ thống Quản lý Vận hành Bếp & Cửa hàng nhượng quyền',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.black54,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 32),
+
+                          // Glassmorphic Form Card
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(28),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                              child: Container(
+                                padding: const EdgeInsets.all(32.0),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.75),
+                                  borderRadius: BorderRadius.circular(28),
+                                  border: Border.all(color: Colors.white.withOpacity(0.9)),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.04),
+                                      blurRadius: 24,
+                                      offset: const Offset(0, 12),
+                                    )
+                                  ],
+                                ),
+                                child: Form(
+                                  key: _formKey,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      const Text(
+                                        'Đăng Nhập',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF0F172A),
+                                          letterSpacing: 0.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 24),
+
+                                      // Email
+                                      TextFormField(
+                                        controller: _emailController,
+                                        keyboardType: TextInputType.emailAddress,
+                                        style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
+                                        decoration: _buildInputDecoration(
+                                          label: 'Email tài khoản',
+                                          icon: Icons.alternate_email_rounded,
+                                        ),
+                                        validator: (value) {
+                                          if (value == null || value.trim().isEmpty) {
+                                            return 'Vui lòng nhập email';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                      const SizedBox(height: 16),
+
+                                      // Password
+                                      TextFormField(
+                                        controller: _passwordController,
+                                        obscureText: _obscurePassword,
+                                        style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
+                                        decoration: _buildInputDecoration(
+                                          label: 'Mật khẩu',
+                                          icon: Icons.key_rounded,
+                                          suffix: IconButton(
+                                            icon: Icon(
+                                              _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                                              color: Colors.black45,
+                                              size: 18,
+                                            ),
+                                            onPressed: () {
+                                              setState(() {
+                                                _obscurePassword = !_obscurePassword;
+                                              });
+                                            },
+                                          ),
+                                        ),
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Vui lòng nhập mật khẩu';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                      const SizedBox(height: 12),
+
+                                      // Demo Mode Switch
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          const Text(
+                                            'Chế độ thử nghiệm (Offline Mode)',
+                                            style: TextStyle(
+                                              color: Colors.black87,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          Switch(
+                                            value: _isDemoMode,
+                                            onChanged: (value) {
+                                              setState(() {
+                                                _isDemoMode = value;
+                                              });
+                                            },
+                                            activeThumbColor: const Color(0xFF00ACC1),
+                                            activeTrackColor: const Color(0xFF00ACC1).withOpacity(0.2),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 20),
+
+                                      // Submit Button
+                                      BlocBuilder<AuthCubit, AuthState>(
+                                        builder: (context, state) {
+                                          final isLoading = state is AuthLoading;
+                                          return Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(16),
+                                              gradient: const LinearGradient(
+                                                colors: [
+                                                  Color(0xFF00ACC1),
+                                                  Color(0xFF00BFA5),
+                                                ],
+                                              ),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: const Color(0xFF00ACC1).withAlpha(60),
+                                                  blurRadius: 16,
+                                                  offset: const Offset(0, 4),
+                                                )
+                                              ],
+                                            ),
+                                            child: ElevatedButton(
+                                              onPressed: isLoading ? null : _submit,
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: Colors.transparent,
+                                                shadowColor: Colors.transparent,
+                                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(16),
+                                                ),
+                                              ),
+                                              child: isLoading
+                                                  ? const SizedBox(
+                                                      height: 20,
+                                                      width: 20,
+                                                      child: CircularProgressIndicator(
+                                                        strokeWidth: 2,
+                                                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                                      ),
+                                                    )
+                                                  : const Text(
+                                                      'ĐĂNG NHẬP',
+                                                      style: TextStyle(
+                                                        fontSize: 14,
+                                                        fontWeight: FontWeight.w900,
+                                                        color: Colors.white,
+                                                        letterSpacing: 1.5,
+                                                      ),
+                                                    ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(height: 28),
+
+                                      // Quick fill demo credentials
+                                      _buildQuickFillAccounts(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -383,21 +492,21 @@ class _LoginPageState extends State<LoginPage> {
     Widget? suffix,
   }) {
     return InputDecoration(
-      prefixIcon: Icon(icon, color: Colors.white60, size: 20),
+      prefixIcon: Icon(icon, color: Colors.black45, size: 20),
       suffixIcon: suffix,
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white60, fontSize: 14),
-      floatingLabelStyle: const TextStyle(color: Color(0xFF80DEEA), fontWeight: FontWeight.bold),
+      labelStyle: const TextStyle(color: Colors.black54, fontSize: 14),
+      floatingLabelStyle: const TextStyle(color: Color(0xFF00ACC1), fontWeight: FontWeight.bold),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       filled: true,
-      fillColor: Colors.black26,
+      fillColor: Colors.white.withOpacity(0.8),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.white.withAlpha(30)),
+        borderSide: BorderSide(color: Colors.black.withOpacity(0.08)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF00F2FE), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFF00ACC1), width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),

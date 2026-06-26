@@ -1,20 +1,32 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 /// A simple interface to manage authentication tokens.
 /// In a real app, this would wrap flutter_secure_storage or shared_preferences.
 @lazySingleton
 class TokenManager {
+  static const String _tokenKey = 'jwt_token';
   String? _token;
 
   String? get token => _token;
 
+  Future<void> init() async {
+    final prefs = await SharedPreferences.getInstance();
+    _token = prefs.getString(_tokenKey);
+  }
+
   Future<void> saveToken(String token) async {
     _token = token;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_tokenKey, token);
   }
 
   Future<void> clearToken() async {
     _token = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_tokenKey);
   }
 
   bool get hasToken => _token != null && _token!.isNotEmpty;
@@ -29,7 +41,7 @@ class ApiClient {
       : _dio = Dio(
           BaseOptions(
             // Local Backend
-            baseUrl: 'http://localhost:5063/api/v1',
+            baseUrl: 'http://localhost:5063/api',
 
             connectTimeout: const Duration(seconds: 15),
             receiveTimeout: const Duration(seconds: 15),

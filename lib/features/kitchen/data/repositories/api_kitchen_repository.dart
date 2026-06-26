@@ -19,14 +19,7 @@ class ApiKitchenRepository implements KitchenRepository {
   }
 
   String _mapStatusToBackend(OrderStatus status) {
-    switch (status) {
-      case OrderStatus.inProduction:
-        return 'processing';
-      case OrderStatus.completed:
-        return 'received';
-      default:
-        return status.name;
-    }
+    return status.name.toUpperCase();
   }
 
   @override
@@ -45,7 +38,7 @@ class ApiKitchenRepository implements KitchenRepository {
     final response = await _apiClient.dio.patch(
       '/orders/$orderId/status',
       data: {
-        'status': 'cancelled',
+        'status': 'CANCELLED',
         'cancelReason': reason,
         'reason': reason,
       },

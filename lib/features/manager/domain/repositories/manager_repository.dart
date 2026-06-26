@@ -6,4 +6,6 @@ abstract class ManagerRepository {
   Future<Product> updateProduct(Product product);
   Future<Map<String, int>> getInventory();
   Future<Map<String, dynamic>> getDailyReport();
+  Future<void> deleteProduct(String productId);
+  Future<void> updateInventory(String productId, int quantity, int minQuantity);
 }

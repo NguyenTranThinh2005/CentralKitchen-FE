@@ -64,4 +64,24 @@ class ManagerCubit extends Cubit<ManagerState> {
       emit(ManagerError(e.toString()));
     }
   }
+
+  /// Deletes a product from the catalog.
+  Future<void> deleteProduct(String productId) async {
+    try {
+      await _managerRepository.deleteProduct(productId);
+      await loadManagerData();
+    } catch (e) {
+      emit(ManagerError(e.toString()));
+    }
+  }
+
+  /// Updates inventory quantity for a product.
+  Future<void> updateInventory(String productId, int quantity, int minQuantity) async {
+    try {
+      await _managerRepository.updateInventory(productId, quantity, minQuantity);
+      await loadManagerData();
+    } catch (e) {
+      emit(ManagerError(e.toString()));
+    }
+  }
 }

@@ -30,23 +30,23 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A), // Slate 900
+      backgroundColor: const Color(0xFFF8FAFC), // Slate 50
       appBar: AppBar(
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
               'CỬA HÀNG NHƯỢNG QUYỀN',
-              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.2, color: Colors.white),
+              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.2, color: Color(0xFF0F172A)),
             ),
             Text(
               'Franchise Store Dashboard',
-              style: TextStyle(fontSize: 11, color: Colors.white60),
+              style: TextStyle(fontSize: 11, color: Colors.black54),
             ),
           ],
         ),
         centerTitle: true,
-        backgroundColor: const Color(0xFF1E293B), // Slate 800
+        backgroundColor: Colors.white,
         elevation: 0,
         leading: const Padding(
           padding: EdgeInsets.only(left: 16.0),
@@ -54,89 +54,94 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout_rounded, color: Colors.white70),
+            icon: const Icon(Icons.logout_rounded, color: Colors.redAccent),
             onPressed: () {
-              context.read<AuthCubit>().logout();
+              _showLogoutDialog(context);
             },
           ),
           const SizedBox(width: 8),
         ],
       ),
-      body: Column(
-        children: [
-          // Filter Tabs (Custom Horizontal Scroll List)
-          _buildFilterTabs(),
-          
-          // Orders List
-          Expanded(
-            child: BlocBuilder<StoreOrderCubit, StoreOrderState>(
-              builder: (context, state) {
-                if (state is StoreOrderLoading) {
-                  return const Center(child: CircularProgressIndicator(color: Color(0xFFFFB300)));
-                } else if (state is StoreOrderError) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 48),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Không thể tải đơn hàng: ${state.message}',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.redAccent, fontSize: 14),
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: Column(
+            children: [
+              // Filter Tabs (Custom Horizontal Scroll List)
+              _buildFilterTabs(),
+              
+              // Orders List
+              Expanded(
+                child: BlocBuilder<StoreOrderCubit, StoreOrderState>(
+                  builder: (context, state) {
+                    if (state is StoreOrderLoading) {
+                      return const Center(child: CircularProgressIndicator(color: Color(0xFFFFB300)));
+                    } else if (state is StoreOrderError) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 48),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Không thể tải đơn hàng: ${state.message}',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Colors.redAccent, fontSize: 14),
+                              ),
+                              const SizedBox(height: 16),
+                              ElevatedButton.icon(
+                                onPressed: () => context.read<StoreOrderCubit>().fetchOrders(),
+                                icon: const Icon(Icons.refresh_rounded),
+                                label: const Text('Thử lại'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.black.withOpacity(0.06),
+                                  foregroundColor: Colors.black87,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 16),
-                          ElevatedButton.icon(
-                            onPressed: () => context.read<StoreOrderCubit>().fetchOrders(),
-                            icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('Thử lại'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white12,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
+                        ),
+                      );
+                    } else if (state is StoreOrderLoaded) {
+                      final filteredOrders = _filterOrders(state.orders);
+                      if (filteredOrders.isEmpty) {
+                        return Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.inventory_2_outlined, color: Colors.black.withOpacity(0.1), size: 64),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Không tìm thấy đơn hàng nào!',
+                                style: TextStyle(color: Colors.black38, fontSize: 16, fontWeight: FontWeight.bold),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  );
-                } else if (state is StoreOrderLoaded) {
-                  final filteredOrders = _filterOrders(state.orders);
-                  if (filteredOrders.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.inventory_2_outlined, color: Colors.white.withOpacity(0.2), size: 64),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Không tìm thấy đơn hàng nào!',
-                            style: TextStyle(color: Colors.white.withOpacity(0.4), fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                  return RefreshIndicator(
-                    color: const Color(0xFFFFB300),
-                    backgroundColor: const Color(0xFF1E293B),
-                    onRefresh: () => context.read<StoreOrderCubit>().fetchOrders(),
-                    child: ListView.builder(
-                      padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 90),
-                      itemCount: filteredOrders.length,
-                      itemBuilder: (context, index) {
-                        return _buildOrderCard(filteredOrders[index]);
-                      },
-                    ),
-                  );
-                }
-                return const Center(child: Text('Đang khởi tạo...'));
-              },
-            ),
+                        );
+                      }
+                      return RefreshIndicator(
+                        color: const Color(0xFFFFB300),
+                        backgroundColor: Colors.white,
+                        onRefresh: () => context.read<StoreOrderCubit>().fetchOrders(),
+                        child: ListView.builder(
+                          padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 90),
+                          itemCount: filteredOrders.length,
+                          itemBuilder: (context, index) {
+                            return _buildOrderCard(filteredOrders[index]);
+                          },
+                        ),
+                      );
+                    }
+                    return const Center(child: Text('Đang khởi tạo...'));
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
       floatingActionButton: Container(
         decoration: BoxDecoration(
@@ -171,10 +176,15 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
   }
 
   Widget _buildFilterTabs() {
-    final filters = ['All', 'Created', 'Accepted', 'Production', 'Shipping', 'Completed', 'Cancelled'];
+    final filters = ['All', 'Pending', 'Accepted', 'Processing', 'Shipping', 'Received', 'Cancelled'];
     return Container(
       height: 60,
-      color: const Color(0xFF0B0F19),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          bottom: BorderSide(color: Colors.black.withOpacity(0.05), width: 1),
+        ),
+      ),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -188,26 +198,26 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
               label: Text(
                 filter == 'All' 
                     ? 'Tất cả' 
-                    : filter == 'Created' 
-                        ? 'Chờ tiếp nhận' 
-                        : filter == 'Production' 
-                            ? 'Đang sản xuất'
+                    : filter == 'Pending' 
+                        ? 'Chờ duyệt' 
+                        : filter == 'Processing' 
+                            ? 'Đang chế biến'
                             : filter == 'Accepted'
                                 ? 'Đã tiếp nhận'
                                 : filter == 'Shipping'
                                     ? 'Đang giao'
-                                    : filter == 'Completed'
+                                    : filter == 'Received'
                                         ? 'Hoàn thành'
                                         : 'Đã hủy',
                 style: TextStyle(
-                  color: isSelected ? Colors.black : Colors.white70,
+                  color: isSelected ? Colors.black : Colors.black87,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),
               ),
               selected: isSelected,
               selectedColor: const Color(0xFFFFB300),
-              backgroundColor: Colors.white.withAlpha(12),
+              backgroundColor: Colors.black.withAlpha(12),
               onSelected: (selected) {
                 if (selected) {
                   setState(() {
@@ -216,7 +226,7 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
                 }
               },
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              side: BorderSide(color: isSelected ? const Color(0xFFFFB300) : Colors.white12),
+              side: BorderSide(color: isSelected ? const Color(0xFFFFB300) : Colors.black.withAlpha(15)),
             ),
           );
         },
@@ -237,16 +247,16 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
     if (_selectedFilter == 'All') return roleFilteredOrders;
     return roleFilteredOrders.where((order) {
       switch (_selectedFilter) {
-        case 'Created':
-          return order.status == OrderStatus.created;
+        case 'Pending':
+          return order.status == OrderStatus.pending;
         case 'Accepted':
           return order.status == OrderStatus.accepted;
-        case 'Production':
-          return order.status == OrderStatus.inProduction;
+        case 'Processing':
+          return order.status == OrderStatus.processing;
         case 'Shipping':
           return order.status == OrderStatus.shipping;
-        case 'Completed':
-          return order.status == OrderStatus.completed;
+        case 'Received':
+          return order.status == OrderStatus.received;
         case 'Cancelled':
           return order.status == OrderStatus.cancelled;
         default:
@@ -260,24 +270,24 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
     final formattedDate = "${order.createdAt.hour.toString().padLeft(2, '0')}:${order.createdAt.minute.toString().padLeft(2, '0')} - ${order.createdAt.day.toString().padLeft(2, '0')}/${order.createdAt.month.toString().padLeft(2, '0')}/${order.createdAt.year}";
     
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B), // Slate 800
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withAlpha(15)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.black.withAlpha(12)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(30),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
+            color: Colors.black.withAlpha(8),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
           )
         ],
       ),
       child: ExpansionTile(
         clipBehavior: Clip.antiAlias,
         shape: const Border(),
-        iconColor: Colors.white,
-        collapsedIconColor: Colors.white60,
+        iconColor: const Color(0xFF0F172A),
+        collapsedIconColor: Colors.black54,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -286,63 +296,63 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
               children: [
                 Text(
                   'Mã Đơn #${order.id.toUpperCase()}',
-                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Colors.white, letterSpacing: 0.5),
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Color(0xFF0F172A), letterSpacing: 0.5),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
                   formattedDate,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                  style: const TextStyle(color: Colors.black54, fontSize: 10),
                 ),
               ],
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: statusColor.withAlpha(30),
-                border: Border.all(color: statusColor.withAlpha(120)),
-                borderRadius: BorderRadius.circular(12),
+                color: statusColor.withAlpha(20),
+                border: Border.all(color: statusColor.withAlpha(80)),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 order.status.displayName.toUpperCase(),
-                style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 10, letterSpacing: 0.5),
+                style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 9, letterSpacing: 0.5),
               ),
             ),
           ],
         ),
         subtitle: Padding(
-          padding: const EdgeInsets.only(top: 8.0),
+          padding: const EdgeInsets.only(top: 4.0),
           child: RichText(
             text: TextSpan(
               text: 'Tổng trị giá đơn: ',
-              style: const TextStyle(color: Colors.white60, fontSize: 12),
+              style: const TextStyle(color: Colors.black54, fontSize: 11),
               children: [
                 TextSpan(
                   text: '${order.totalAmount.toStringAsFixed(0)}đ',
-                  style: const TextStyle(color: Color(0xFFFFB300), fontWeight: FontWeight.bold, fontSize: 14),
+                  style: const TextStyle(color: Color(0xFFFFB300), fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ],
             ),
           ),
         ),
         children: [
-          const Divider(color: Colors.white12, height: 1),
+          const Divider(color: Colors.black12, height: 1),
           Padding(
-            padding: const EdgeInsets.all(18.0),
+            padding: const EdgeInsets.all(14.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'CHI TIẾT MÓN YÊU CẦU',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white60, fontSize: 10, letterSpacing: 1),
+                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black54, fontSize: 9, letterSpacing: 1),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 ...order.items.map((item) {
                   return Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.all(10),
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.black.withAlpha(20),
-                      borderRadius: BorderRadius.circular(10),
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -354,18 +364,18 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
                             children: [
                               Text(
                                 '${item.quantity}x ${item.product.name}',
-                                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                                style: const TextStyle(color: Color(0xFF0F172A), fontSize: 12, fontWeight: FontWeight.bold),
                               ),
                               if (item.note != null && item.note!.isNotEmpty) ...[
                                 const SizedBox(height: 4),
                                 Row(
                                   children: [
-                                    const Icon(Icons.sticky_note_2_outlined, color: Colors.orangeAccent, size: 12),
+                                    const Icon(Icons.sticky_note_2_outlined, color: Colors.orangeAccent, size: 10),
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
                                         item.note!,
-                                        style: const TextStyle(color: Colors.orangeAccent, fontSize: 11, fontStyle: FontStyle.italic),
+                                        style: const TextStyle(color: Colors.orangeAccent, fontSize: 10, fontStyle: FontStyle.italic),
                                       ),
                                     ),
                                   ],
@@ -376,7 +386,7 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
                         ),
                         Text(
                           '${(item.product.price * item.quantity).toStringAsFixed(0)}đ',
-                          style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                          style: const TextStyle(color: Colors.black87, fontSize: 12, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -385,18 +395,18 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
                 
                 // Show confirm receipt action if order is shipping
                 if (order.status == OrderStatus.shipping) ...[
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
                   Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(12),
                       gradient: const LinearGradient(
                         colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
                       ),
                       boxShadow: [
                         BoxShadow(
                           color: const Color(0xFF2E7D32).withAlpha(50),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
                         )
                       ],
                     ),
@@ -429,14 +439,14 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
                          backgroundColor: Colors.transparent,
                          shadowColor: Colors.transparent,
                          shape: RoundedRectangleBorder(
-                           borderRadius: BorderRadius.circular(14),
+                           borderRadius: BorderRadius.circular(12),
                          ),
-                         padding: const EdgeInsets.symmetric(vertical: 14),
+                         padding: const EdgeInsets.symmetric(vertical: 12),
                        ),
-                       icon: const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+                       icon: const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
                        label: const Text(
                          'XÁC NHẬN ĐÃ NHẬN HÀNG',
-                         style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.white, letterSpacing: 0.5),
+                         style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.white, letterSpacing: 0.5),
                        ),
                      ),
                   ),
@@ -453,7 +463,7 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -478,6 +488,44 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
               );
             },
           ),
+        );
+      },
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext ctx) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text(
+            'Đăng xuất',
+            style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold),
+          ),
+          content: const Text(
+            'Bạn có chắc chắn muốn đăng xuất khỏi hệ thống Bếp Trung Tâm F&B không?',
+            style: TextStyle(color: Colors.black87),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Hủy', style: TextStyle(color: Colors.black45)),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                context.read<AuthCubit>().logout();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: const Text('Đăng xuất'),
+            ),
+          ],
         );
       },
     );
@@ -591,7 +639,7 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
 
     final newOrder = Order(
       id: "ord_${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}",
-      status: OrderStatus.created,
+      status: OrderStatus.pending,
       items: orderItems,
       storeId: storeId,
       kitchenId: "central_kitchen_1",
@@ -605,46 +653,51 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Handle bar
-        const SizedBox(height: 12),
-        Container(
-          width: 50,
-          height: 5,
-          decoration: BoxDecoration(
-            color: Colors.white24,
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-        const SizedBox(height: 20),
-        
-        // Header
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.0),
-          child: Row(
-            children: [
-              Icon(Icons.shopping_bag_outlined, color: Color(0xFFFFB300), size: 28),
-              SizedBox(width: 12),
-              Text(
-                'Tạo Đơn Hàng Mới',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 0.5),
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 800),
+        child: Column(
+          children: [
+            // Handle bar
+            const SizedBox(height: 12),
+            Container(
+              width: 50,
+              height: 5,
+              decoration: BoxDecoration(
+                color: Colors.black26,
+                borderRadius: BorderRadius.circular(10),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 20),
+            
+            // Header
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.0),
+              child: Row(
+                children: [
+                  Icon(Icons.shopping_bag_outlined, color: Color(0xFFFFB300), size: 28),
+                  SizedBox(width: 12),
+                  Text(
+                    'Tạo Đơn Hàng Mới',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF0F172A), letterSpacing: 0.5),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Divider(color: Colors.black12, height: 1),
+    
+            // Product list
+            Expanded(
+              child: _buildMenuContent(),
+            ),
+    
+            // Bottom panel
+            const Divider(color: Colors.black12, height: 1),
+            _buildBottomPanel(),
+          ],
         ),
-        const SizedBox(height: 16),
-        const Divider(color: Colors.white12, height: 1),
-
-        // Product list
-        Expanded(
-          child: _buildMenuContent(),
-        ),
-
-        // Bottom panel
-        const Divider(color: Colors.white12, height: 1),
-        _buildBottomPanel(),
-      ],
+      ),
     );
   }
 
@@ -664,7 +717,7 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
       return const Center(
         child: Text(
           'Không có sản phẩm khả dụng để đặt hàng.',
-          style: TextStyle(color: Colors.white60),
+          style: TextStyle(color: Colors.black54),
         ),
       );
     }
@@ -680,9 +733,9 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
           margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white.withAlpha(5),
+            color: Colors.black.withAlpha(8),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: qty > 0 ? const Color(0xFFFFB300).withAlpha(100) : Colors.white12),
+            border: Border.all(color: qty > 0 ? const Color(0xFFFFB300).withAlpha(100) : Colors.black.withAlpha(15)),
           ),
           child: Column(
             children: [
@@ -696,12 +749,12 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
                       children: [
                         Text(
                           product.name,
-                          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
+                          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Color(0xFF0F172A)),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           product.description,
-                          style: const TextStyle(color: Colors.white60, fontSize: 12),
+                          style: const TextStyle(color: Colors.black54, fontSize: 12),
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -715,23 +768,23 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
                   // Premium Stepper
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.black38,
+                      color: const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white10),
+                      border: Border.all(color: Colors.black.withAlpha(12)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
                           onPressed: () => _decrementQty(product.id),
-                          icon: const Icon(Icons.remove, color: Colors.white70, size: 16),
+                          icon: const Icon(Icons.remove, color: Colors.black54, size: 16),
                           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: Text(
                             '$qty',
-                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14, fontWeight: FontWeight.bold),
                           ),
                         ),
                         IconButton(
@@ -750,17 +803,17 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _noteControllers[product.id],
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Thêm yêu cầu/ghi chú sản phẩm...',
-                    hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                    prefixIcon: const Icon(Icons.edit_note_rounded, color: Colors.white30, size: 20),
+                    hintStyle: const TextStyle(color: Colors.black38, fontSize: 12),
+                    prefixIcon: const Icon(Icons.edit_note_rounded, color: Colors.black38, size: 20),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     filled: true,
-                    fillColor: Colors.black26,
+                    fillColor: const Color(0xFFF1F5F9),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Colors.white12),
+                      borderSide: BorderSide(color: Colors.black.withAlpha(12)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -780,7 +833,7 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
     final total = _calculateTotal();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-      color: const Color(0xFF0F172A),
+      color: Colors.white,
       child: SafeArea(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -789,7 +842,7 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Tổng tiền đơn hàng', style: TextStyle(color: Colors.white60, fontSize: 11)),
+                const Text('Tổng tiền đơn hàng', style: TextStyle(color: Colors.black54, fontSize: 11)),
                 const SizedBox(height: 4),
                 Text(
                   '${total.toStringAsFixed(0)}đ',
@@ -803,7 +856,7 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
                 gradient: LinearGradient(
                   colors: total > 0 
                       ? [const Color(0xFFFF9100), const Color(0xFFFFD600)]
-                      : [Colors.grey[800]!, Colors.grey[750]!],
+                      : [Colors.grey[300]!, Colors.grey[200]!],
                 ),
                 boxShadow: total > 0 ? [
                   BoxShadow(
@@ -823,9 +876,14 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'GỬI ĐƠN ĐẶT HÀNG',
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.black, letterSpacing: 0.5),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13,
+                    color: total > 0 ? Colors.black : Colors.black38,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
             ),

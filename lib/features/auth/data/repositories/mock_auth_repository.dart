@@ -18,7 +18,8 @@ class MockAuthRepository implements AuthRepository {
     // Simulate network latency
     await Future.delayed(const Duration(milliseconds: 600));
 
-    final user = await _mockDatabase.authenticate(email, password);
+    final cleanEmail = email.replaceAll('|demo', '').trim();
+    final user = await _mockDatabase.authenticate(cleanEmail, password);
     if (user == null) {
       throw Exception('Email hoặc mật khẩu không chính xác');
     }
