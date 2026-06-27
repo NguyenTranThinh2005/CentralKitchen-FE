@@ -42,10 +42,16 @@ class MockManagerRepository implements ManagerRepository {
   }
 
   @override
+  Future<void> updateInventory(String productId, int quantity) async {
+    await _mockDatabase.ensureInitialized();
+    _mockDatabase.updateInventory(productId, quantity);
+  }
+
+  @override
   Future<Map<String, dynamic>> getDailyReport() async {
     await _mockDatabase.ensureInitialized();
     await Future.delayed(const Duration(milliseconds: 500));
-    
+
     final orders = _mockDatabase.getOrders();
     final inventory = _mockDatabase.getInventory();
 

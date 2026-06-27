@@ -1,8 +1,4 @@
-enum UserRole {
-  storeStaff,
-  kitchenStaff,
-  manager,
-}
+enum UserRole { storeStaff, kitchenStaff, manager }
 
 class User {
   final String id;
@@ -36,25 +32,23 @@ class User {
   }
 
   factory User.fromJson(Map<String, dynamic> json) {
-    final id = (json['id'] ?? json['userId'] ?? json['UserId'] ?? '').toString();
-    final name = (json['name'] ?? json['fullName'] ?? json['FullName'] ?? '').toString();
+    final id = (json['id'] ?? json['userId'] ?? json['UserId'] ?? '')
+        .toString();
+    final name = (json['name'] ?? json['fullName'] ?? json['FullName'] ?? '')
+        .toString();
     final email = (json['email'] ?? '').toString();
     final storeId = (json['storeId'] ?? json['StoreId'])?.toString();
 
-    final roleStr = (json['role'] ?? json['Role'] ?? '').toString().toLowerCase();
+    final roleStr = (json['role'] ?? json['Role'] ?? '')
+        .toString()
+        .toLowerCase()
+        .replaceAll('_', '');
     final role = UserRole.values.firstWhere(
-      (e) => e.toString().split('.').last.toLowerCase() == roleStr ||
-             e.name.toLowerCase() == roleStr,
+      (e) => e.name.toLowerCase() == roleStr,
       orElse: () => UserRole.storeStaff,
     );
 
-    return User(
-      id: id,
-      name: name,
-      email: email,
-      role: role,
-      storeId: storeId,
-    );
+    return User(id: id, name: name, email: email, role: role, storeId: storeId);
   }
 
   Map<String, dynamic> toJson() {

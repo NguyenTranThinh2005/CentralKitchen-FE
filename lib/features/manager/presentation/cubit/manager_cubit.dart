@@ -17,11 +17,9 @@ class ManagerCubit extends Cubit<ManagerState> {
       final catalog = await _managerRepository.getCatalog();
       final inventory = await _managerRepository.getInventory();
       final report = await _managerRepository.getDailyReport();
-      emit(ManagerLoaded(
-        catalog: catalog,
-        inventory: inventory,
-        report: report,
-      ));
+      emit(
+        ManagerLoaded(catalog: catalog, inventory: inventory, report: report),
+      );
     } catch (e) {
       emit(ManagerError(e.toString()));
     }
@@ -47,6 +45,15 @@ class ManagerCubit extends Cubit<ManagerState> {
     }
   }
 
+  Future<void> updateInventory(String productId, int quantity) async {
+    try {
+      await _managerRepository.updateInventory(productId, quantity);
+      await loadManagerData();
+    } catch (e) {
+      emit(ManagerError(e.toString()));
+    }
+  }
+
   /// Toggles availability of a product and refreshes data.
   Future<void> toggleProductAvailability(Product product) async {
     try {
@@ -57,6 +64,8 @@ class ManagerCubit extends Cubit<ManagerState> {
         price: product.price,
         imageUrl: product.imageUrl,
         isAvailable: !product.isAvailable,
+        unit: product.unit,
+        category: product.category,
       );
       await _managerRepository.updateProduct(updated);
       await loadManagerData();

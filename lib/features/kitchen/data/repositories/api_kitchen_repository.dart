@@ -14,8 +14,11 @@ class ApiKitchenRepository implements KitchenRepository {
   @override
   Future<List<Order>> getIncomingOrders() async {
     final response = await _apiClient.get('/orders');
-    final List<dynamic> jsonList = response.data as List<dynamic>;
-    return jsonList.map((item) => Order.fromJson(item as Map<String, dynamic>)).toList();
+    final List<dynamic> jsonList =
+        _apiClient.unwrapData(response.data) as List<dynamic>;
+    return jsonList
+        .map((item) => Order.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
   String _mapStatusToBackend(OrderStatus status) {
@@ -31,25 +34,23 @@ class ApiKitchenRepository implements KitchenRepository {
 
   @override
   Future<Order> updateOrderStatus(String orderId, OrderStatus status) async {
-    final response = await _apiClient.dio.patch(
+    await _apiClient.dio.patch(
       '/orders/$orderId/status',
-      data: {
-        'status': _mapStatusToBackend(status),
-      },
+      data: {'status': _mapStatusToBackend(status)},
     );
-    return Order.fromJson(response.data as Map<String, dynamic>);
+    final response = await _apiClient.get('/orders/$orderId');
+    final data = _apiClient.unwrapData(response.data) as Map<String, dynamic>;
+    return Order.fromJson(data);
   }
 
   @override
   Future<Order> cancelOrder(String orderId, String reason) async {
-    final response = await _apiClient.dio.patch(
+    await _apiClient.dio.patch(
       '/orders/$orderId/status',
-      data: {
-        'status': 'cancelled',
-        'cancelReason': reason,
-        'reason': reason,
-      },
+      data: {'status': 'cancelled', 'cancelReason': reason, 'reason': reason},
     );
-    return Order.fromJson(response.data as Map<String, dynamic>);
+    final response = await _apiClient.get('/orders/$orderId');
+    final data = _apiClient.unwrapData(response.data) as Map<String, dynamic>;
+    return Order.fromJson(data);
   }
 }

@@ -13,37 +13,86 @@ class ApiManagerRepository implements ManagerRepository {
   @override
   Future<List<Product>> getCatalog() async {
     final response = await _apiClient.get('/products');
-    final List<dynamic> jsonList = response.data as List<dynamic>;
-    return jsonList.map((item) => Product.fromJson(item as Map<String, dynamic>)).toList();
+    final List<dynamic> jsonList =
+        _apiClient.unwrapData(response.data) as List<dynamic>;
+    return jsonList
+        .map((item) => Product.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
   @override
   Future<Product> addProduct(Product product) async {
-    final response = await _apiClient.post('/products', data: product.toJson());
-    return Product.fromJson(response.data as Map<String, dynamic>);
+    final response = await _apiClient.post(
+      '/products',
+      data: product.toBackendJson(),
+    );
+    final data = _apiClient.unwrapData(response.data) as Map<String, dynamic>;
+    return Product.fromJson(data);
   }
 
   @override
   Future<Product> updateProduct(Product product) async {
-    final response = await _apiClient.put('/products/${product.id}', data: product.toJson());
-    return Product.fromJson(response.data as Map<String, dynamic>);
+    final response = await _apiClient.put(
+      '/products/${product.id}',
+      data: product.toBackendJson(),
+    );
+    final data = _apiClient.unwrapData(response.data) as Map<String, dynamic>;
+    return Product.fromJson(data);
   }
 
   @override
   Future<Map<String, int>> getInventory() async {
     final response = await _apiClient.get('/inventory');
-    final Map<String, dynamic> data = response.data as Map<String, dynamic>;
-    return data.map((key, value) => MapEntry(key, value as int));
+    final List<dynamic> list =
+        _apiClient.unwrapData(response.data) as List<dynamic>;
+    return {
+      for (final item in list)
+        (item['productId'] ?? item['ProductId']).toString():
+            ((item['quantity'] ?? item['Quantity'] ?? 0) as num).toInt(),
+    };
+  }
+
+  @override
+  Future<void> updateInventory(String productId, int quantity) async {
+    await _apiClient.put(
+      '/inventory/$productId',
+      data: {'quantity': quantity, 'minQuantity': 15},
+    );
   }
 
   @override
   Future<Map<String, dynamic>> getDailyReport() async {
     final response = await _apiClient.get('/dashboard/summary');
-    final responseData = response.data as Map<String, dynamic>;
-    final dynamic dataField = responseData['data'];
-    if (dataField is Map<String, dynamic>) {
-      return dataField;
-    }
-    return responseData;
+    final data = _apiClient.unwrapData(response.data) as Map<String, dynamic>;
+    final ordersByStatus =
+        (data['ordersByStatus'] ??
+                data['OrdersByStatus'] ??
+                <String, dynamic>{})
+            as Map<String, dynamic>;
+    final lowStockProducts =
+        (data['lowStockProducts'] ?? data['LowStockProducts'] ?? <dynamic>[])
+            as List<dynamic>;
+
+    int statusCount(String key) =>
+        ((ordersByStatus[key] ?? ordersByStatus[key.toLowerCase()] ?? 0) as num)
+            .toInt();
+
+    final completed = statusCount('Received');
+    final cancelled = statusCount('Cancelled');
+    final total = ((data['totalOrders'] ?? data['TotalOrders'] ?? 0) as num)
+        .toInt();
+
+    return {
+      'totalOrders': total,
+      'completedOrders': completed,
+      'cancelledOrders': cancelled,
+      'activeOrders': total - completed - cancelled,
+      'totalRevenue':
+          ((data['totalRevenue'] ?? data['TotalRevenue'] ?? 0) as num)
+              .toDouble(),
+      'lowStockItems': lowStockProducts.length,
+      'ordersByStatus': ordersByStatus,
+      'lowStockProducts': lowStockProducts,
+    };
   }
 }

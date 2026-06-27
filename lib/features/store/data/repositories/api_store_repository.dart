@@ -14,31 +14,41 @@ class ApiStoreRepository implements StoreRepository {
   @override
   Future<List<Product>> getMenuList() async {
     final response = await _apiClient.get('/products');
-    final List<dynamic> jsonList = response.data as List<dynamic>;
-    return jsonList.map((item) => Product.fromJson(item as Map<String, dynamic>)).toList();
+    final List<dynamic> jsonList =
+        _apiClient.unwrapData(response.data) as List<dynamic>;
+    return jsonList
+        .map((item) => Product.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
   @override
   Future<List<Order>> getOrderList() async {
     final response = await _apiClient.get('/orders');
-    final List<dynamic> jsonList = response.data as List<dynamic>;
-    return jsonList.map((item) => Order.fromJson(item as Map<String, dynamic>)).toList();
+    final List<dynamic> jsonList =
+        _apiClient.unwrapData(response.data) as List<dynamic>;
+    return jsonList
+        .map((item) => Order.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
   @override
   Future<Order> createOrder(Order order) async {
-    final response = await _apiClient.post('/orders', data: order.toJson());
-    return Order.fromJson(response.data as Map<String, dynamic>);
+    final response = await _apiClient.post(
+      '/orders',
+      data: order.toBackendCreateJson(),
+    );
+    final data = _apiClient.unwrapData(response.data) as Map<String, dynamic>;
+    return Order.fromJson(data);
   }
 
   @override
   Future<Order> confirmReceipt(String orderId) async {
-    final response = await _apiClient.dio.patch(
+    await _apiClient.dio.patch(
       '/orders/$orderId/status',
-      data: {
-        'status': 'received',
-      },
+      data: {'status': 'received'},
     );
-    return Order.fromJson(response.data as Map<String, dynamic>);
+    final response = await _apiClient.get('/orders/$orderId');
+    final data = _apiClient.unwrapData(response.data) as Map<String, dynamic>;
+    return Order.fromJson(data);
   }
 }
