@@ -313,10 +313,26 @@ class _ManagerDashboardPageState extends State<ManagerDashboardPage> {
   Widget _buildReportsTab(Map<String, dynamic> report) {
     final revenue = (report['totalRevenue'] as num?)?.toDouble() ?? 0.0;
     final total = report['totalOrders'] as int? ?? 0;
-    final completed = report['completedOrders'] as int? ?? 0;
-    final active = report['activeOrders'] as int? ?? 0;
-    final cancelled = report['cancelledOrders'] as int? ?? 0;
-    final lowStock = report['lowStockItems'] as int? ?? 0;
+    
+    int completed = report['completedOrders'] as int? ?? 0;
+    int active = report['activeOrders'] as int? ?? 0;
+    int cancelled = report['cancelledOrders'] as int? ?? 0;
+    
+    final statusMap = report['ordersByStatus'] ?? report['OrdersByStatus'];
+    if (statusMap is Map) {
+      completed = (statusMap['received'] ?? statusMap['Received'] ?? statusMap['completed'] ?? statusMap['Completed'] ?? 0) as int;
+      cancelled = (statusMap['cancelled'] ?? statusMap['Cancelled'] ?? 0) as int;
+      final pending = (statusMap['pending'] ?? statusMap['Pending'] ?? 0) as int;
+      final processing = (statusMap['processing'] ?? statusMap['Processing'] ?? statusMap['inproduction'] ?? statusMap['InProduction'] ?? 0) as int;
+      final shipped = (statusMap['shipped'] ?? statusMap['Shipped'] ?? 0) as int;
+      active = pending + processing + shipped;
+    }
+    
+    int lowStock = report['lowStockItems'] as int? ?? 0;
+    final lowStockList = report['lowStockProducts'] ?? report['LowStockProducts'];
+    if (lowStockList is List) {
+      lowStock = lowStockList.length;
+    }
 
     final now = DateTime.now();
     final greetingText = now.hour < 12 

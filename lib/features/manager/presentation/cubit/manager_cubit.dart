@@ -16,7 +16,15 @@ class ManagerCubit extends Cubit<ManagerState> {
     try {
       final catalog = await _managerRepository.getCatalog();
       final inventory = await _managerRepository.getInventory();
-      final report = await _managerRepository.getDailyReport();
+      
+      Map<String, dynamic> report = {};
+      try {
+        report = await _managerRepository.getDailyReport();
+      } catch (e) {
+        // Ignore report load errors if user does not have permission (e.g. kitchen staff)
+        print('ManagerCubit: Could not load daily report (likely unauthorized): $e');
+      }
+      
       emit(ManagerLoaded(
         catalog: catalog,
         inventory: inventory,

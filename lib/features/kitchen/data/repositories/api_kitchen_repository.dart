@@ -14,7 +14,8 @@ class ApiKitchenRepository implements KitchenRepository {
   @override
   Future<List<Order>> getIncomingOrders() async {
     final response = await _apiClient.get('/orders');
-    final List<dynamic> jsonList = response.data as List<dynamic>;
+    final responseData = response.data as Map<String, dynamic>;
+    final List<dynamic> jsonList = (responseData['data'] ?? responseData) as List<dynamic>;
     return jsonList.map((item) => Order.fromJson(item as Map<String, dynamic>)).toList();
   }
 
@@ -30,7 +31,9 @@ class ApiKitchenRepository implements KitchenRepository {
         'status': _mapStatusToBackend(status),
       },
     );
-    return Order.fromJson(response.data as Map<String, dynamic>);
+    final responseData = response.data as Map<String, dynamic>;
+    final orderData = (responseData['data'] ?? responseData) as Map<String, dynamic>;
+    return Order.fromJson(orderData);
   }
 
   @override
@@ -43,6 +46,8 @@ class ApiKitchenRepository implements KitchenRepository {
         'reason': reason,
       },
     );
-    return Order.fromJson(response.data as Map<String, dynamic>);
+    final responseData = response.data as Map<String, dynamic>;
+    final orderData = (responseData['data'] ?? responseData) as Map<String, dynamic>;
+    return Order.fromJson(orderData);
   }
 }

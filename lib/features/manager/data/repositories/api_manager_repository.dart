@@ -13,27 +13,46 @@ class ApiManagerRepository implements ManagerRepository {
   @override
   Future<List<Product>> getCatalog() async {
     final response = await _apiClient.get('/products');
-    final List<dynamic> jsonList = response.data as List<dynamic>;
+    final responseData = response.data as Map<String, dynamic>;
+    final List<dynamic> jsonList = (responseData['data'] ?? responseData) as List<dynamic>;
     return jsonList.map((item) => Product.fromJson(item as Map<String, dynamic>)).toList();
   }
 
   @override
   Future<Product> addProduct(Product product) async {
     final response = await _apiClient.post('/products', data: product.toJson());
-    return Product.fromJson(response.data as Map<String, dynamic>);
+    final responseData = response.data as Map<String, dynamic>;
+    final productData = (responseData['data'] ?? responseData) as Map<String, dynamic>;
+    return Product.fromJson(productData);
   }
 
   @override
   Future<Product> updateProduct(Product product) async {
     final response = await _apiClient.put('/products/${product.id}', data: product.toJson());
-    return Product.fromJson(response.data as Map<String, dynamic>);
+    final responseData = response.data as Map<String, dynamic>;
+    final productData = (responseData['data'] ?? responseData) as Map<String, dynamic>;
+    return Product.fromJson(productData);
   }
 
   @override
   Future<Map<String, int>> getInventory() async {
     final response = await _apiClient.get('/inventory');
-    final Map<String, dynamic> data = response.data as Map<String, dynamic>;
-    return data.map((key, value) => MapEntry(key, value as int));
+    final responseData = response.data as Map<String, dynamic>;
+    final dynamic dataList = responseData['data'] ?? responseData;
+    
+    final Map<String, int> inventoryMap = {};
+    if (dataList is List) {
+      for (final item in dataList) {
+        if (item is Map<String, dynamic>) {
+          final prodId = (item['productId'] ?? item['ProductId'])?.toString();
+          final qty = (item['quantity'] ?? item['Quantity']) as num?;
+          if (prodId != null && qty != null) {
+            inventoryMap[prodId] = qty.toInt();
+          }
+        }
+      }
+    }
+    return inventoryMap;
   }
 
   @override
