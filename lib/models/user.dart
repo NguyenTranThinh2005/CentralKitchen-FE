@@ -41,7 +41,11 @@ class User {
     final email = (json['email'] ?? '').toString();
     final storeId = (json['storeId'] ?? json['StoreId'])?.toString();
 
-    final roleStr = (json['role'] ?? json['Role'] ?? '').toString().toLowerCase();
+    final roleStr = (json['role'] ?? json['Role'] ?? '')
+        .toString()
+        .replaceAll('_', '')
+        .replaceAll(' ', '')
+        .toLowerCase();
     final role = UserRole.values.firstWhere(
       (e) => e.toString().split('.').last.toLowerCase() == roleStr ||
              e.name.toLowerCase() == roleStr,

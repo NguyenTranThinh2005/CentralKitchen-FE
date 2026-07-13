@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
@@ -9,6 +10,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class TokenManager {
   static const String _tokenKey = 'jwt_token';
   String? _token;
+
+  final _tokenExpiredController = StreamController<void>.broadcast();
+  Stream<void> get onTokenExpired => _tokenExpiredController.stream;
+
+  void notifyTokenExpired() {
+    _tokenExpiredController.add(null);
+  }
 
   String? get token => _token;
 
@@ -150,7 +158,7 @@ class _AuthInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     if (err.response?.statusCode == 401) {
-      // TODO: Handle token expiration if needed
+      _tokenManager.notifyTokenExpired();
     }
 
     super.onError(err, handler);

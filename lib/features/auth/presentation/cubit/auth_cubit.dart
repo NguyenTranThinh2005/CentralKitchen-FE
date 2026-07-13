@@ -1,13 +1,21 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:central_kitchen_fe/features/auth/domain/repositories/auth_repository.dart';
+import 'package:central_kitchen_fe/core/network/api_client.dart';
 import 'auth_state.dart';
 
 @injectable
 class AuthCubit extends Cubit<AuthState> {
   final AuthRepository _authRepository;
+  final TokenManager _tokenManager;
+  StreamSubscription? _tokenSubscription;
 
-  AuthCubit(this._authRepository) : super(const AuthInitial());
+  AuthCubit(this._authRepository, this._tokenManager) : super(const AuthInitial()) {
+    _tokenSubscription = _tokenManager.onTokenExpired.listen((_) {
+      logout();
+    });
+  }
 
   /// Checks if a user session is active (e.g. valid cached token).
   Future<void> checkAuth() async {
@@ -44,5 +52,11 @@ class AuthCubit extends Cubit<AuthState> {
     } catch (e) {
       emit(const Unauthenticated());
     }
+  }
+
+  @override
+  Future<void> close() {
+    _tokenSubscription?.cancel();
+    return super.close();
   }
 }

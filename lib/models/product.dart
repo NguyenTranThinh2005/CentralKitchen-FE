@@ -31,14 +31,24 @@ class Product {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
+    final map = <String, dynamic>{
       'name': name,
       'description': description,
       'price': price,
+      'unitPrice': price,
       'image_url': imageUrl,
+      'imageUrl': imageUrl,
       'is_available': isAvailable,
+      'isActive': isAvailable,
+      'unit': 'Kg',
+      'category': 0,
     };
+    
+    if (id.isNotEmpty) {
+      map['id'] = id;
+    }
+    
+    return map;
   }
 
   // Safe parsing helper methods

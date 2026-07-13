@@ -29,7 +29,16 @@ class ApiStoreRepository implements StoreRepository {
 
   @override
   Future<Order> createOrder(Order order) async {
-    final response = await _apiClient.post('/orders', data: order.toJson());
+    final Map<String, dynamic> requestData = {
+      'orderItems': order.items.map((item) {
+        return {
+          'productId': item.product.id,
+          'quantity': item.quantity,
+          'note': item.note,
+        };
+      }).toList(),
+    };
+    final response = await _apiClient.post('/orders', data: requestData);
     final responseData = response.data as Map<String, dynamic>;
     final orderData = (responseData['data'] ?? responseData) as Map<String, dynamic>;
     return Order.fromJson(orderData);

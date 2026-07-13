@@ -68,49 +68,56 @@ class AuthWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AuthCubit, AuthState>(
-      builder: (context, state) {
-        Widget child;
-        if (state is AuthInitial || state is AuthLoading) {
-          child = const Scaffold(
-            key: ValueKey('loading'),
-            body: Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF80DEEA)),
-              ),
-            ),
-          );
-        } else if (state is Authenticated) {
-          child = HomePage(
-            key: const ValueKey('home'),
-            user: state.user,
-            justLoggedIn: state.justLoggedIn,
-          );
-        } else {
-          child = const LoginPage(key: ValueKey('login'));
+    return BlocListener<AuthCubit, AuthState>(
+      listener: (context, state) {
+        if (state is Unauthenticated) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
         }
-
-        return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 500),
-          switchInCurve: Curves.easeInOutCubic,
-          switchOutCurve: Curves.easeInOutCubic,
-          transitionBuilder: (Widget child, Animation<double> animation) {
-            final positionAnimation = Tween<Offset>(
-              begin: const Offset(0.0, 0.05),
-              end: Offset.zero,
-            ).animate(animation);
-
-            return FadeTransition(
-              opacity: animation,
-              child: SlideTransition(
-                position: positionAnimation,
-                child: child,
+      },
+      child: BlocBuilder<AuthCubit, AuthState>(
+        builder: (context, state) {
+          Widget child;
+          if (state is AuthInitial || state is AuthLoading) {
+            child = const Scaffold(
+              key: ValueKey('loading'),
+              body: Center(
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF80DEEA)),
+                ),
               ),
             );
-          },
-          child: child,
-        );
-      },
+          } else if (state is Authenticated) {
+            child = HomePage(
+              key: const ValueKey('home'),
+              user: state.user,
+              justLoggedIn: state.justLoggedIn,
+            );
+          } else {
+            child = const LoginPage(key: ValueKey('login'));
+          }
+
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 500),
+            switchInCurve: Curves.easeInOutCubic,
+            switchOutCurve: Curves.easeInOutCubic,
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              final positionAnimation = Tween<Offset>(
+                begin: const Offset(0.0, 0.05),
+                end: Offset.zero,
+              ).animate(animation);
+
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: positionAnimation,
+                  child: child,
+                ),
+              );
+            },
+            child: child,
+          );
+        },
+      ),
     );
   }
 }

@@ -20,7 +20,14 @@ class ApiManagerRepository implements ManagerRepository {
 
   @override
   Future<Product> addProduct(Product product) async {
-    final response = await _apiClient.post('/products', data: product.toJson());
+    final Map<String, dynamic> requestData = product.toJson();
+
+    final idVal = requestData['id']?.toString() ?? '';
+    if (idVal.isEmpty || idVal.startsWith('p_') || !idVal.contains('-')) {
+      requestData.remove('id');
+    }
+
+    final response = await _apiClient.post('/products', data: requestData);
     final responseData = response.data as Map<String, dynamic>;
     final productData = (responseData['data'] ?? responseData) as Map<String, dynamic>;
     return Product.fromJson(productData);

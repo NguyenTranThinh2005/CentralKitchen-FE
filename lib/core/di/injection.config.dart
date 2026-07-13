@@ -107,9 +107,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i459.StoreOrderCubit>(
       () => _i459.StoreOrderCubit(gh<_i616.StoreRepository>()),
     );
-    gh.factory<_i117.AuthCubit>(
-      () => _i117.AuthCubit(gh<_i787.AuthRepository>()),
-    );
+    gh.factory<_i117.AuthCubit>(() => _i117.AuthCubit(
+          gh<_i787.AuthRepository>(),
+          gh<_i557.TokenManager>(),
+        ));
     return this;
   }
 }
