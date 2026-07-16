@@ -10,6 +10,7 @@ import 'package:central_kitchen_fe/core/di/injection.dart';
 import 'package:central_kitchen_fe/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:central_kitchen_fe/features/auth/presentation/cubit/auth_state.dart';
 import 'package:central_kitchen_fe/models/user.dart';
+import 'package:central_kitchen_fe/features/store/presentation/widgets/signature_dialog.dart';
 
 class StoreDashboardPage extends StatefulWidget {
   const StoreDashboardPage({super.key});
@@ -428,7 +429,22 @@ class _StoreDashboardPageState extends State<StoreDashboardPage> {
                              );
                              return;
                            }
-                           context.read<StoreOrderCubit>().confirmReceipt(order.id);
+                           showDialog(
+                             context: context,
+                             barrierDismissible: false,
+                             builder: (context) => const SignatureDialog(),
+                           ).then((signatureBytes) {
+                             if (signatureBytes != null) {
+                               // Ký thành công, gọi API
+                               context.read<StoreOrderCubit>().confirmReceipt(order.id);
+                               ScaffoldMessenger.of(context).showSnackBar(
+                                 const SnackBar(
+                                   content: Text('Đã nhận hàng và lưu chữ ký thành công!'),
+                                   backgroundColor: Colors.green,
+                                 ),
+                               );
+                             }
+                           });
                          } else {
                            ScaffoldMessenger.of(context).showSnackBar(
                              const SnackBar(content: Text('Vui lòng đăng nhập lại.')),
@@ -632,9 +648,9 @@ class _OrderBuilderSheetState extends State<OrderBuilderSheet> {
     }
 
     final authState = context.read<AuthCubit>().state;
-    String storeId = "store_franchise_1";
+    String storeId = "store_district_1";
     if (authState is Authenticated) {
-      storeId = authState.user.storeId ?? "store_franchise_1";
+      storeId = authState.user.storeId ?? "store_district_1";
     }
 
     final newOrder = Order(

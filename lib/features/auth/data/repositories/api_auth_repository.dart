@@ -49,7 +49,7 @@ class ApiAuthRepository implements AuthRepository {
           name: 'Tài khoản Demo (${cleanEmail.split('@').first})',
           email: cleanEmail,
           role: role,
-          storeId: role == UserRole.storeStaff ? 'store_franchise_1' : null,
+          storeId: role == UserRole.storeStaff ? 'store_district_1' : null,
         );
         await _tokenManager.saveToken('mock-jwt-token-for-${role.name}');
         return fallbackUser;
@@ -117,7 +117,7 @@ class ApiAuthRepository implements AuthRepository {
         name: 'Tài khoản Demo ($roleStr)',
         email: 'demo@ck.com',
         role: role,
-        storeId: role == UserRole.storeStaff ? 'store_franchise_1' : null,
+        storeId: role == UserRole.storeStaff ? 'store_district_1' : null,
       );
     }
 

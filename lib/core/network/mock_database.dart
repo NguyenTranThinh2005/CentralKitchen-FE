@@ -61,6 +61,7 @@ class MockDatabase {
         'name': 'Store Staff A',
         'email': 'store@ck.com',
         'role': 'storeStaff',
+        'storeId': 'store_district_1',
       }
     },
     {

@@ -61,7 +61,7 @@ class MockAuthRepository implements AuthRepository {
                   : 'Main Manager C',
           email: '$roleStr@ck.com',
           role: role,
-          storeId: role == UserRole.storeStaff ? 'store_franchise_1' : null,
+          storeId: role == UserRole.storeStaff ? 'store_district_1' : null,
         );
         return _currentUser;
       }

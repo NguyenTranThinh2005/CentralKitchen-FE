@@ -15,8 +15,8 @@ import 'package:central_kitchen_fe/core/network/api_client.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize dependency injection for 'prod' environment (Real API / Database)
-  configureDependencies(environment: Environment.prod);
+  // Initialize dependency injection for 'dev' environment (Mock API / Database)
+  configureDependencies(environment: Environment.dev);
   
   // Load saved token from SharedPreferences
   await getIt<TokenManager>().init();

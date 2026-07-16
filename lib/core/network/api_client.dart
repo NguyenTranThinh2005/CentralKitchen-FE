@@ -158,7 +158,11 @@ class _AuthInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     if (err.response?.statusCode == 401) {
-      _tokenManager.notifyTokenExpired();
+      final token = _tokenManager.token;
+      // Do not trigger global logout for mock tokens in prod
+      if (token == null || !token.startsWith('mock-jwt-token-')) {
+        _tokenManager.notifyTokenExpired();
+      }
     }
 
     super.onError(err, handler);
